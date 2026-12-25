@@ -17,5 +17,6 @@
   "author": { "name": "Simon Salvin" },
   "source": "https://github.com/simonsimplenotts/com.simon.homepodsay",
   "bugs": { "url": "https://github.com/simonsimplenotts/com.simon.homepodsay/issues" },
+  "homeyCommunityTopicId": 164056,
   "tags": { "en": ["homepod", "speech", "say", "speak", "announce", "announcement", "voice", "text to speech", "tts"] }
 }
