@@ -1,0 +1,7 @@
+node_modules/
+models/
+*.wav
+.homeybuild/
+.DS_Store
+speech/
+native/.cache/

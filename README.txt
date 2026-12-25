@@ -1,0 +1,3 @@
+Let your HomePods tell you what is going on at home. Hear that the washing machine has finished, that the back door is still open or that it is time to leave for school, in a natural British voice, on the HomePod in the room you are in or in several rooms at once. If music is playing, it stops for the message and carries on afterwards at the volume you left it.
+
+The voice is made on your Homey itself, so there is no account, no subscription and nothing you say leaves your home. Needs a Homey Pro (2026). Your HomePods must allow anyone on the same network to play to them, which is a setting in Apple's Home app.

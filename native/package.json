@@ -1,0 +1,1 @@
+{ "name": "homepodsay-native-build", "private": true, "license": "GPL-3.0-or-later", "dependencies": { "onnxruntime-node": "1.31.1" } }

@@ -1,0 +1,19 @@
+{
+  "name": "com.simon.homepodsay",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Say anything on a HomePod from a Homey Flow, with a voice that runs on the Homey itself.",
+  "license": "GPL-3.0-or-later",
+  "author": "Simon Salvin",
+  "scripts": {
+    "postinstall": "node scripts/patch-library.js",
+    "build:speech": "bash native/build.sh",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "@apple-protocols/airplay": "1.0.0-beta.2",
+    "@apple-protocols/audio-source": "1.0.0-beta.2",
+    "@apple-protocols/core": "1.0.0-beta.2",
+    "@apple-protocols/devices": "1.0.0-beta.2"
+  }
+}

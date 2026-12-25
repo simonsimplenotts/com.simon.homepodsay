@@ -1,0 +1,21 @@
+{
+  "id": "com.simon.homepodsay",
+  "version": "0.2.0",
+  "compatibility": ">=12.9.0",
+  "sdk": 3,
+  "platforms": ["local"],
+  "name": { "en": "HomePod Say" },
+  "description": { "en": "Give your home a voice of its own" },
+  "category": ["music", "tools"],
+  "permissions": [],
+  "brandColor": "#5B4BD6",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": { "name": "Simon Salvin" },
+  "source": "https://github.com/simonsimplenotts/com.simon.homepodsay",
+  "bugs": { "url": "https://github.com/simonsimplenotts/com.simon.homepodsay/issues" },
+  "tags": { "en": ["homepod", "speech", "say", "speak", "announce", "announcement", "voice", "text to speech", "tts"] }
+}

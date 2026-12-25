@@ -1,0 +1,6 @@
+{
+  "type": "mdns-sd",
+  "mdns-sd": { "name": "airplay", "protocol": "tcp" },
+  "id": "{{txt.deviceid}}",
+  "conditions": [[{ "field": "txt.model", "match": { "type": "regex", "value": "^AudioAccessory" } }]]
+}

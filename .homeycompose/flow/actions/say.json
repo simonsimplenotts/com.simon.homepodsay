@@ -1,0 +1,97 @@
+{
+  "title": {
+    "en": "Say a message"
+  },
+  "titleFormatted": {
+    "en": "Say [[text]] on [[speaker]] + [[speaker2]] + [[speaker3]] + [[speaker4]]. [[busy]]"
+  },
+  "hint": {
+    "en": "Uses the volume the HomePod is set to. Music that is playing stops for the message and carries on afterwards. Only the first HomePod is needed: use the other boxes to play in more rooms at once. The last box can leave a HomePod alone while it is in use. The others still play."
+  },
+  "args": [
+    {
+      "type": "text",
+      "name": "text",
+      "title": {
+        "en": "Message"
+      },
+      "placeholder": {
+        "en": "The washing machine has finished"
+      }
+    },
+    {
+      "type": "autocomplete",
+      "name": "speaker",
+      "title": {
+        "en": "Choose a HomePod"
+      },
+      "placeholder": {
+        "en": "Choose a HomePod"
+      }
+    },
+    {
+      "type": "autocomplete",
+      "name": "speaker2",
+      "required": false,
+      "title": {
+        "en": "Add another HomePod (optional)"
+      },
+      "placeholder": {
+        "en": "Add another HomePod (optional)"
+      }
+    },
+    {
+      "type": "autocomplete",
+      "name": "speaker3",
+      "required": false,
+      "title": {
+        "en": "Add another HomePod (optional)"
+      },
+      "placeholder": {
+        "en": "Add another HomePod (optional)"
+      }
+    },
+    {
+      "type": "autocomplete",
+      "name": "speaker4",
+      "required": false,
+      "title": {
+        "en": "Add another HomePod (optional)"
+      },
+      "placeholder": {
+        "en": "Add another HomePod (optional)"
+      }
+    },
+    {
+      "type": "dropdown",
+      "name": "busy",
+      "required": false,
+      "title": {
+        "en": "If this HomePod is in use"
+      },
+      "placeholder": {
+        "en": "If in use: play anyway"
+      },
+      "values": [
+        {
+          "id": "play",
+          "title": {
+            "en": "If in use: play anyway"
+          }
+        },
+        {
+          "id": "skip",
+          "title": {
+            "en": "If in use: skip it"
+          }
+        },
+        {
+          "id": "skip_airplay",
+          "title": {
+            "en": "If AirPlaying to its Apple TV: skip it"
+          }
+        }
+      ]
+    }
+  ]
+}
