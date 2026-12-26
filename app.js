@@ -2,6 +2,7 @@
 
 const Homey = require('homey');
 const crypto = require('crypto');
+const os = require('os');
 const path = require('path');
 const Announcer = require('./lib/announcer');
 const Speech = require('./lib/speech');
@@ -34,7 +35,7 @@ module.exports = class HomePodSayApp extends Homey.App {
         }));
       }
     }
-    this.log('ready', this.unsupported ? '(voice not supported)' : '');
+    log('ready', { freeMB: Math.floor(os.freemem() / 1048576), unsupported: this.unsupported || undefined });
   }
 
   found() {

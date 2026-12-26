@@ -9,6 +9,8 @@ Needs a Homey Pro (2026). Not affiliated with Apple or Athom.
 - Say *message* on *HomePod*, at the volume the HomePod is set to
 - Say *message* on *HomePod* at *volume*
 
+A message can be up to 200 characters, about 12 seconds of speech, counted after any tags are filled in. A longer one is not spoken and the card gives an error.
+
 Pick one HomePod or "All HomePods" in the first box. The other three boxes are optional, for playing in more rooms at once. Several rooms play in step. A stereo pair plays on its lead speaker only.
 
 If music is playing, the HomePod stops it for the message, and the app starts it again afterwards. Music that was paused, stopped or only queued is never started.
@@ -26,6 +28,7 @@ The other HomePods still play. If all are in use, the Flow carries on without th
 - **"did not let Homey connect"**: in Apple's Home app, open Home Settings, then Speakers & TV. Set Allow Speaker & TV Access to "Anyone on the Same Network" and turn off Require Password.
 - **Not in the list**: the Homey and the HomePod must be on the same network.
 - **"cannot run the voice"**: the voice needs the 4 GB of memory in a Homey Pro (2026). Other Homeys can install the app, but it can't speak on them.
+- **"too low on memory"**: a short message needs about 200 MB free and a long sentence up to about 400 MB. The voice works one sentence at a time, so the longest sentence decides, not the whole message. The app can only count unused memory, so the figure can be lower than what Homey's own Memory screen suggests. Restarting Homey, or pausing an app you don't need, can help.
 
 Tested so far with HomePod mini, alone and in stereo pairs. Reports about other models, radio and speaker groups are welcome.
 

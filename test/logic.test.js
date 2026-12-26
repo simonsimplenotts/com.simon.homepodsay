@@ -5,7 +5,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const { listSpeakers, choices, resolve } = require('../lib/speakers');
 const { Names } = require('../lib/names');
 const { isBusy, findBusy } = require('../lib/in-use');
-const { clean, sentences, MAX_CHUNK } = require('../lib/text');
+const { clean, sentences, MAX_CHUNK, MAX_TEXT } = require('../lib/text');
 const { playingNow, shouldResume, toDb, Player, whyNot } = require('../lib/player');
 const Announcer = require('../lib/announcer');
 const Speech = require('../lib/speech');
@@ -188,4 +188,32 @@ test('a speaker that is there but refuses says which setting to change', async (
   const lounge = { name: 'Lounge', address: 'x' }, err = new Error('Cannot start pairing session. 403');
   assert.match((await whyNot(lounge, err, async () => ({}))).message, /^Lounge did not let Homey connect.*Anyone on the Same Network/);
   assert.equal((await whyNot(lounge, new Error('it did not answer'), async () => { throw new Error('off'); })).message, 'Could not reach Lounge: it did not answer');
+});
+
+test('the memory check fits the message, and a saved message skips it', async () => {
+  const need = n => Speech.needs(['x'.repeat(n)]);
+  for (const [length, measured] of [[16, 100], [66, 183], [128, 284]]) assert.ok(need(length) >= measured + 90, `${length} characters`);
+  assert.ok(need(10) < 200 && need(MAX_CHUNK) < 400);
+  assert.equal(Speech.needs(['Hi.', 'x'.repeat(66)]), need(66)); // the longest sentence decides
+
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'say-'));
+  let free = 250;
+  const s = new Speech({ program: '/x', folder, secret: 'one', freemem: () => free * 1048576 });
+  s.run = async out => { fs.writeFileSync(out, 'wav'); return {}; };
+  await s.make(['Hello there']); // refused before 0.2.1
+  await assert.rejects(s.make(['x'.repeat(100)]), /needs 350 MB free and has 250 MB/);
+  free = 10;
+  assert.equal((await s.make(['Hello there'])).saved, true);
+  await assert.rejects(s.make(['Hello again']), /has 10 MB/);
+  fs.rmSync(folder, { recursive: true });
+});
+
+test('a message can be 200 characters, and the cards say so', async () => {
+  const said = [];
+  const a = new Announcer({ speech: { make: async parts => { said.push(parts); throw new Error('stop here'); } }, player: { open: async () => { throw new Error('stop here'); } }, check: async () => [] });
+  const text = n => 'word '.repeat(n).slice(0, n - 1) + 'x';
+  await assert.rejects(a.say(text(201), [{ id: 'a', name: 'A' }]), /has 201 characters and the limit is 200/);
+  await assert.rejects(a.say(text(200), [{ id: 'a', name: 'A' }]), err => !/too long/.test(err.message));
+  assert.equal(MAX_TEXT, 200);
+  for (const f of ['say', 'say_at_volume']) assert.match(require(`../.homeycompose/flow/actions/${f}.json`).args[0].title.en, new RegExp(`up to ${MAX_TEXT} characters`));
 });

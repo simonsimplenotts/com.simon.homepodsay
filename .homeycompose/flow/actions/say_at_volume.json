@@ -6,14 +6,14 @@
     "en": "Say [[text]] on [[speaker]] + [[speaker2]] + [[speaker3]] + [[speaker4]] at [[volume]]. [[busy]]"
   },
   "hint": {
-    "en": "The HomePod's own volume is put back afterwards. Music that is playing stops for the message and carries on afterwards. Only the first HomePod is needed: use the other boxes to play in more rooms at once. The last box can leave a HomePod alone while it is in use. The others still play."
+    "en": "The HomePod's own volume is put back afterwards. Music that is playing stops for the message and carries on afterwards. Only the first HomePod is needed: use the other boxes to play in more rooms at once. The last box can leave a HomePod alone while it is in use. The others still play. Tags count towards the 200 characters, and a longer message is not spoken. Homey needs up to about 400 MB of free memory while the voice is being made, less for short sentences."
   },
   "args": [
     {
       "type": "text",
       "name": "text",
       "title": {
-        "en": "Message"
+        "en": "Message (up to 200 characters)"
       },
       "placeholder": {
         "en": "The washing machine has finished"

@@ -1,5 +1,8 @@
 {
   "0.2.0": {
     "en": "First test version. Say a message on one or more HomePods, with a voice made on your Homey."
+  },
+  "0.2.1": {
+    "en": "Short messages now need much less free memory (about 200 MB, up to about 400 MB for long sentences), and the memory error shows the figures. Messages can now be up to 200 characters."
   }
 }
