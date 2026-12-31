@@ -1,6 +1,6 @@
 {
   "id": "com.simon.homepodsay",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "compatibility": ">=12.9.0",
   "sdk": 3,
   "platforms": ["local"],
@@ -17,6 +17,11 @@
   "author": { "name": "Simon Salvin" },
   "source": "https://github.com/simonsimplenotts/com.simon.homepodsay",
   "bugs": { "url": "https://github.com/simonsimplenotts/com.simon.homepodsay/issues" },
+  "api": {
+    "getSpeakers": { "method": "GET", "path": "/speakers" },
+    "startTest": { "method": "POST", "path": "/test" },
+    "getTest": { "method": "GET", "path": "/test" }
+  },
   "homeyCommunityTopicId": 164056,
   "tags": { "en": ["homepod", "speech", "say", "speak", "announce", "announcement", "voice", "text to speech", "tts"] }
 }

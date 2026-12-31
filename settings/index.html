@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>HomePod Say</title>
+  <script type="text/javascript" src="/homey.js" data-origin="settings"></script>
+  <style>
+    .row { display: flex; gap: 12px; }
+    .row > * { flex: 1; min-width: 0; }
+    .slider { display: flex; align-items: center; gap: 12px; }
+    .slider input { flex: 1; min-width: 0; }
+    .slider output { width: 3.5em; text-align: right; }
+    #result { min-height: 1.4em; margin-top: 12px; overflow-wrap: anywhere; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="homey-header">
+    <h1 class="homey-title">HomePod Say</h1>
+    <p class="homey-subtitle">These settings apply to every message. Changes are saved straight away.</p>
+  </header>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend">Chime</legend>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="chime">Play before each message</label>
+      <select class="homey-form-select" id="chime">
+        <option value="none">No chime</option>
+        <option value="soft">Soft chime</option>
+        <option value="doorbell">Doorbell (bing-bong)</option>
+        <option value="alert">Alert (three quick notes)</option>
+        <option value="cockerel">Cockerel</option>
+        <option value="dog">Dog (two barks)</option>
+      </select>
+    </div>
+  </fieldset>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend">Quiet hours</legend>
+    <div class="homey-form-group">
+      <label class="homey-form-checkbox">
+        <input class="homey-form-checkbox-input" type="checkbox" id="quiet">
+        <span class="homey-form-checkbox-checkmark"></span>
+        <span class="homey-form-checkbox-text">Keep messages quiet between set times</span>
+      </label>
+    </div>
+    <div id="quiet-more" hidden>
+      <div class="homey-form-group row">
+        <div><label class="homey-form-label" for="from">From</label><input class="homey-form-input" type="time" id="from"></div>
+        <div><label class="homey-form-label" for="to">Until</label><input class="homey-form-input" type="time" id="to"></div>
+      </div>
+      <div class="homey-form-group">
+        <label class="homey-form-label" for="quiet-volume">Loudest volume</label>
+        <div class="slider"><input type="range" id="quiet-volume" min="5" max="100" step="1"><output id="quiet-volume-text"></output></div>
+      </div>
+      <p class="homey-form-hint">This covers every Flow card except "Say an important message", which always plays at its own volume.</p>
+      <p class="homey-form-hint" id="quiet-problem" role="alert"></p>
+    </div>
+  </fieldset>
+
+  <fieldset class="homey-form-fieldset">
+    <legend class="homey-form-legend">Test a HomePod</legend>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="speaker">HomePod</label>
+      <select class="homey-form-select" id="speaker" disabled><option>Looking for HomePods…</option></select>
+    </div>
+    <div class="homey-form-group">
+      <label class="homey-form-label" for="volume">Volume</label>
+      <div class="slider"><input type="range" id="volume" min="5" max="100" step="1" value="40"><output id="volume-text"></output></div>
+    </div>
+    <button class="homey-button-primary-full" id="test" disabled>Play a test message</button>
+    <p id="result" role="status"></p>
+  </fieldset>
+
+  <script type="text/javascript">
+    function onHomeyReady(Homey) {
+      const $ = id => document.getElementById(id);
+      const message = err => (err && err.message) || String(err);
+      const call = (method, path, body) => new Promise((yes, no) => Homey.api(method, path, body, (err, r) => (err ? no(err) : yes(r))));
+      const get = key => new Promise((yes, no) => Homey.get(key, (err, v) => (err ? no(err) : yes(v))));
+      const set = (key, value) => Homey.set(key, value, err => { if (err) Homey.alert(message(err)); });
+
+      const showVolumes = () => { for (const id of ['volume', 'quiet-volume']) $(`${id}-text`).value = `${$(id).value}%`; };
+      const saveQuiet = () => {
+        $('quiet-more').hidden = !$('quiet').checked;
+        const from = $('from').value, to = $('to').value;
+        const problem = !from || !to ? 'Fill in both times.' : from === to ? 'Choose two different times.' : '';
+        $('quiet-problem').textContent = problem && `${problem} The last change has not been saved.`;
+        if (!problem || !$('quiet').checked) set('quiet', { on: $('quiet').checked, from: from || '22:00', to: to || '07:00', volume: Number($('quiet-volume').value) });
+      };
+
+      async function load() {
+        const [chime, quiet] = await Promise.all([get('chime'), get('quiet')]);
+        const q = { on: false, from: '22:00', to: '07:00', volume: 20, ...quiet };
+        $('chime').value = chime || 'none';
+        if ($('chime').selectedIndex < 0) $('chime').value = 'none';
+        $('quiet').checked = q.on === true;
+        $('quiet-more').hidden = !$('quiet').checked;
+        $('from').value = q.from; $('to').value = q.to; $('quiet-volume').value = q.volume;
+        showVolumes();
+        $('chime').addEventListener('change', () => set('chime', $('chime').value));
+        for (const id of ['quiet', 'from', 'to', 'quiet-volume']) $(id).addEventListener('change', saveQuiet);
+        for (const id of ['volume', 'quiet-volume']) $(id).addEventListener('input', showVolumes);
+      }
+
+      async function loadSpeakers() {
+        const list = await call('GET', '/speakers');
+        $('speaker').replaceChildren(...list.map(s => new Option(s.name, s.id)));
+        const first = list.find(s => s.id !== 'all'); // not the whole house by accident
+        if (!first) { $('speaker').replaceChildren(new Option('No HomePods found')); return; }
+        $('speaker').value = first.id;
+        $('speaker').disabled = $('test').disabled = false;
+      }
+
+      $('test').addEventListener('click', async () => {
+        $('test').disabled = true;
+        $('result').textContent = 'Making the message…';
+        try {
+          let r = await call('POST', '/test', { id: $('speaker').value, volume: Number($('volume').value) });
+          while (r.waiting) r = await call('GET', '/test');
+          if (r.error) throw new Error(r.error);
+          $('result').textContent = r.quietVolume ? `Playing now, at ${r.quietVolume}% because of quiet hours.` : 'Playing now. If you can\'t hear it, try a higher volume.';
+        } catch (err) { $('result').textContent = message(err); }
+        $('test').disabled = false;
+      });
+
+      load().then(() => Homey.ready(), err => { Homey.ready(); Homey.alert(message(err)); });
+      loadSpeakers().catch(err => { $('speaker').replaceChildren(new Option('HomePods could not be listed')); $('result').textContent = message(err); });
+    }
+  </script>
+</body>
+</html>

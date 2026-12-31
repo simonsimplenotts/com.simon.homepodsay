@@ -8,6 +8,9 @@ Needs a Homey Pro (2026). Not affiliated with Apple or Athom.
 
 - Say *message* on *HomePod*, at the volume the HomePod is set to
 - Say *message* on *HomePod* at *volume*
+- Say an important message: *message* on *HomePod* at *volume*, even in quiet hours. It also plays if the HomePod is in use. Don't rely on it as your only alarm.
+- Set the chime to *chime*, or to no chime, for every message from then on
+- And card: Quiet hours are (not) on
 
 A message can be up to 200 characters, about 12 seconds of speech, counted after any tags are filled in. A longer one is not spoken and the card gives an error.
 
@@ -23,7 +26,16 @@ The last box, "If this HomePod is in use", is optional and has three choices:
 
 The other HomePods still play. If all are in use, the Flow carries on without the message.
 
+## Settings
+
+- **Chime**: a soft chime, a doorbell, an alert, a cockerel or a dog's bark before each message. Off to begin with. Messages straight after one another on the same HomePods get one chime.
+- **Quiet hours**: between the times you set, no message is louder than the volume you set. Quieter messages stay as they are. This covers every card except "Say an important message". Off to begin with.
+- **Test**: plays a short message on the HomePod you choose, and shows the error if it can't.
+
 ## If a HomePod does not speak
+
+Start with the Test button in the app's settings.
+
 
 - **"did not let Homey connect"**: in Apple's Home app, open Home Settings, then Speakers & TV. Set Allow Speaker & TV Access to "Anyone on the Same Network" and turn off Require Password.
 - **Not in the list**: the Homey and the HomePod must be on the same network.

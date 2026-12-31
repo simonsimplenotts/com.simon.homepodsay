@@ -1,0 +1,58 @@
+{
+  "title": {
+    "en": "Set the chime"
+  },
+  "titleFormatted": {
+    "en": "Set the chime to [[chime]]"
+  },
+  "hint": {
+    "en": "Changes the chime in the app's settings, for every message from now on, until it is changed again. A message that is already waiting or playing keeps the chime it had."
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "chime",
+      "title": {
+        "en": "Chime"
+      },
+      "values": [
+        {
+          "id": "none",
+          "title": {
+            "en": "No chime"
+          }
+        },
+        {
+          "id": "soft",
+          "title": {
+            "en": "Soft chime"
+          }
+        },
+        {
+          "id": "doorbell",
+          "title": {
+            "en": "Doorbell (bing-bong)"
+          }
+        },
+        {
+          "id": "alert",
+          "title": {
+            "en": "Alert (three quick notes)"
+          }
+        },
+        {
+          "id": "cockerel",
+          "title": {
+            "en": "Cockerel"
+          }
+        },
+        {
+          "id": "dog",
+          "title": {
+            "en": "Dog (two barks)"
+          }
+        }
+      ]
+    }
+  ]
+}

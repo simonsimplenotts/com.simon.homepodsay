@@ -9,6 +9,8 @@ const { clean, sentences, MAX_CHUNK, MAX_TEXT } = require('../lib/text');
 const { playingNow, shouldResume, toDb, Player, whyNot } = require('../lib/player');
 const Announcer = require('../lib/announcer');
 const Speech = require('../lib/speech');
+const { withChime, loudness, CHIMES } = require('../lib/chime');
+const { isQuiet, loudest, localTime } = require('../lib/quiet');
 
 const pod = (name, address, txt) => ({ id: name, name, address, txt: { model: 'audioaccessory5,1', deviceid: address, ...txt } });
 const network = [
@@ -83,14 +85,22 @@ test('restore puts volume and playing music back, and leaves queued music alone'
   assert.equal(d.volume.level, 0.4);
 });
 
-function setup({ speechFails = false, unreachable = [], check } = {}) {
-  const log = [], file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'say-')), 'x.wav'); fs.writeFileSync(file, 'x');
+function wavOf(samples, { rate = 22050, channels = 1, bits = 16 } = {}) {
+  const b = Buffer.alloc(44 + samples * channels * bits / 8, 1);
+  b.write('RIFF', 0); b.writeUInt32LE(b.length - 8, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(channels, 22);
+  b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * channels * bits / 8, 28); b.writeUInt16LE(channels * bits / 8, 32); b.writeUInt16LE(bits, 34);
+  b.write('data', 36); b.writeUInt32LE(b.length - 44, 40);
+  return b;
+}
+
+function setup({ speechFails = false, unreachable = [], check, prefs } = {}) {
+  const log = [], seen = { wavs: [] }, file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'say-')), 'x.wav'); fs.writeFileSync(file, prefs ? wavOf(1000) : 'x');
   const player = {
     async open(s, kept) { if (unreachable.includes(s.id)) throw new Error(`no ${s.id}`); log.push(`open ${s.id}${kept ? ' kept' : ''}`); return { speaker: s, volume: 1, music: null, level: kept && kept.level }; },
-    async play(t, wav, level, onStart) { t.forEach(x => { x.level = 0.5; }); log.push(`play ${t.map(x => x.speaker.id)}`); onStart(); return []; },
+    async play(t, wav, level, onStart, loudest) { seen.wavs.push(wav.length); seen.loudest = loudest; t.forEach(x => { x.level = 0.5; }); log.push(`play ${t.map(x => x.speaker.id)}`); onStart(); return []; },
     async restore(t) { log.push(`restore ${t.speaker.id}`); }, async finish() {},
   };
-  return { log, a: new Announcer({ player, check, speech: { async make() { if (speechFails) throw new Error('no voice'); return { file, saved: true }; } } }) };
+  return { log, seen, a: new Announcer({ player, check, prefs, speech: { async make() { if (speechFails) throw new Error('no voice'); return { file, saved: true }; } } }) };
 }
 const [A, B] = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }];
 const idle = async a => { while (a.running) await new Promise(r => setTimeout(r, 10)); };
@@ -215,5 +225,75 @@ test('a message can be 200 characters, and the cards say so', async () => {
   await assert.rejects(a.say(text(201), [{ id: 'a', name: 'A' }]), /has 201 characters and the limit is 200/);
   await assert.rejects(a.say(text(200), [{ id: 'a', name: 'A' }]), err => !/too long/.test(err.message));
   assert.equal(MAX_TEXT, 200);
-  for (const f of ['say', 'say_at_volume']) assert.match(require(`../.homeycompose/flow/actions/${f}.json`).args[0].title.en, new RegExp(`up to ${MAX_TEXT} characters`));
+  for (const f of ['say', 'say_at_volume', 'say_important']) assert.match(require(`../.homeycompose/flow/actions/${f}.json`).args[0].title.en, new RegExp(`up to ${MAX_TEXT} characters`));
+});
+
+test('the chime goes in front of the voice and leaves it unchanged', () => {
+  for (const id of Object.keys(CHIMES)) for (const channels of [1, 2]) {
+    const wav = wavOf(9000, { channels }), voiceLevel = 3000;
+    for (let i = 0; i < 9000 * channels; i++) wav.writeInt16LE(i % (2 * channels) < channels ? 3000 : -3000, 44 + i * 2);
+    const out = withChime(wav, id), extra = out.length - wav.length;
+    if (CHIMES[id].length) assert.equal(extra, (Math.round(CHIMES[id].length * 22050) + Math.round(0.15 * 22050)) * 2 * channels);
+    else assert.ok(extra > 0.9 * 22050 * 2 * channels, 'the recording is there');
+    assert.equal(out.readUInt32LE(4), out.length - 8);
+    assert.equal(out.readUInt32LE(40), out.length - 44);
+    assert.ok(out.subarray(44 + extra).equals(wav.subarray(44)));
+    const chime = []; for (let i = 44; i < 44 + extra; i += 2 * channels) chime.push(out.readInt16LE(i));
+    const level = loudness(chime, 22050) / voiceLevel; // a little louder than the voice, never startling
+    assert.ok(level > 1.35 && level < 1.45, `${id} ${level}`);
+    assert.ok(chime[0] === 0 && chime.at(-1) === 0); // no click
+  }
+  for (const other of [Buffer.from('x'), wavOf(10, { bits: 8 }), Buffer.from('RIFF1234WAVE')]) assert.equal(withChime(other, 'soft'), other);
+  for (const id of [undefined, null, 'none', 'gone', 'constructor', true]) { const wav = wavOf(10); assert.equal(withChime(wav, id), wav); }
+  const offered = [...fs.readFileSync(path.join(__dirname, '../settings/index.html'), 'utf8').matchAll(/<option value="(\w+)">/g)].map(m => m[1]);
+  assert.deepEqual(offered, ['none', ...Object.keys(CHIMES)]);
+  assert.deepEqual(require('../.homeycompose/flow/actions/set_chime.json').args[0].values.map(v => v.id), offered);
+});
+
+test('one chime for messages in a row, none when it is off', async () => {
+  const on = setup({ prefs: () => ({ chime: 'doorbell', loudest: 0.2 }) });
+  await Promise.all([on.a.say('One.', [A]), on.a.say('Two.', [A])]); await idle(on.a);
+  assert.ok(on.seen.wavs[0] > on.seen.wavs[1]);
+  assert.equal(on.seen.wavs[1], wavOf(1000).length);
+  assert.equal(on.seen.loudest, 0.2);
+  const off = setup({ prefs: () => ({}) });
+  await off.a.say('One.', [A]); await idle(off.a);
+  assert.deepEqual([off.seen.wavs, off.seen.loudest], [[wavOf(1000).length], 1]);
+});
+
+test('a message keeps the chime set when it was asked for', async () => {
+  let chime = 'none';
+  const { a, seen } = setup({ prefs: () => ({ chime }) }), plain = wavOf(1000).length;
+  const first = a.say('Quietly.', [A]); chime = 'dog'; // changed straight after, before it plays
+  await first; await idle(a);
+  await a.say('Loudly.', [A]); await idle(a);
+  assert.equal(seen.wavs[0], plain);
+  assert.ok(seen.wavs[1] > plain);
+});
+
+test('an important message ignores quiet hours, and is not joined to an ordinary one', async () => {
+  const limits = [], { a } = setup({ prefs: () => ({ loudest: 0.2 }) }), play = a.player.play;
+  a.player.play = (...args) => { limits.push(args[4]); return play(...args); };
+  await Promise.all([a.say('Leak.', [A], 0.8), a.say('Leak.', [B], 0.8, null, true)]); await idle(a);
+  assert.deepEqual(limits, [0.2, 1]);
+});
+
+test('quiet hours, also past midnight, on the local clock', () => {
+  const night = { on: true, from: '22:00', to: '07:00', volume: 20 }, day = { on: true, from: '13:00', to: '15:00', volume: 30 };
+  for (const [time, want] of [['21:59', 1], ['22:00', 0.2], ['00:00', 0.2], ['06:59', 0.2], ['07:00', 1], ['12:00', 1]]) assert.equal(loudest(night, time), want, time);
+  for (const [time, want] of [['12:59', 1], ['13:00', 0.3], ['15:00', 1]]) assert.equal(loudest(day, time), want, time);
+  assert.deepEqual(['21:59', '23:00'].map(t => isQuiet({ ...night, volume: 100 }, t)), [false, true]);
+  for (const bad of [null, undefined, {}, { ...night, on: false }, { ...night, from: '' }, { ...night, to: '25:00' }, { ...night, volume: 0 }, { ...night, volume: undefined }, { ...night, to: '22:00' }]) assert.equal(loudest(bad, '22:00'), 1);
+  assert.equal(localTime('Europe/London', new Date('2026-07-01T23:30:00Z')), '00:30');
+  assert.equal(localTime('Europe/Amsterdam', new Date('2026-12-31T21:05:00Z')), '22:05');
+});
+
+test('quiet hours lower a loud message and leave a quiet one alone', async () => {
+  const levels = [], lib = Player.lib;
+  Player.lib = { WavSource: { fromBuffer: async () => ({}) }, openAudioLink: async (_, { volumeDb }) => { levels.push(volumeDb); throw new Error('stop here'); } };
+  const targets = () => [{ speaker: { name: 'A' }, volume: 0.6, pod: { sessions: {} } }];
+  try {
+    for (const [level, limit] of [[0.8, 0.2], [null, 0.2], [0.1, 0.2], [0.8, 1]]) await assert.rejects(new Player().play(targets(), null, level, undefined, limit));
+  } finally { Player.lib = lib; }
+  assert.deepEqual(levels, [0.2, 0.2, 0.1, 0.8].map(toDb));
 });

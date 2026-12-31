@@ -4,5 +4,8 @@
   },
   "0.2.1": {
     "en": "Short messages now need much less free memory (about 200 MB, up to about 400 MB for long sentences), and the memory error shows the figures. Messages can now be up to 200 characters."
+  },
+  "0.3.0": {
+    "en": "New settings page: a choice of chimes before each message, quiet hours with a lower volume, and a button to test a HomePod. New Flow cards: say an important message even in quiet hours, set the chime, and check whether quiet hours are on."
   }
 }

@@ -1,0 +1,78 @@
+{
+  "title": {
+    "en": "Say an important message"
+  },
+  "titleFormatted": {
+    "en": "Say an important message: [[text]] on [[speaker]] + [[speaker2]] + [[speaker3]] + [[speaker4]] at [[volume]], even in quiet hours"
+  },
+  "hint": {
+    "en": "For messages you must not miss, such as smoke or a water leak. It ignores quiet hours and plays at the volume you choose, even if the HomePod is in use. The HomePod's own volume is put back afterwards. Only the first HomePod is needed: use the other boxes to play in more rooms at once. Tags count towards the 200 characters, and a longer message is not spoken. Homey needs up to about 400 MB of free memory while the voice is being made, less for short sentences. Do not rely on this as your only alarm."
+  },
+  "args": [
+    {
+      "type": "text",
+      "name": "text",
+      "title": {
+        "en": "Message (up to 200 characters)"
+      },
+      "placeholder": {
+        "en": "Water leak under the kitchen sink"
+      }
+    },
+    {
+      "type": "autocomplete",
+      "name": "speaker",
+      "title": {
+        "en": "Choose a HomePod"
+      },
+      "placeholder": {
+        "en": "Choose a HomePod"
+      }
+    },
+    {
+      "type": "autocomplete",
+      "name": "speaker2",
+      "required": false,
+      "title": {
+        "en": "Add another HomePod (optional)"
+      },
+      "placeholder": {
+        "en": "Add another HomePod (optional)"
+      }
+    },
+    {
+      "type": "autocomplete",
+      "name": "speaker3",
+      "required": false,
+      "title": {
+        "en": "Add another HomePod (optional)"
+      },
+      "placeholder": {
+        "en": "Add another HomePod (optional)"
+      }
+    },
+    {
+      "type": "autocomplete",
+      "name": "speaker4",
+      "required": false,
+      "title": {
+        "en": "Add another HomePod (optional)"
+      },
+      "placeholder": {
+        "en": "Add another HomePod (optional)"
+      }
+    },
+    {
+      "type": "range",
+      "name": "volume",
+      "title": {
+        "en": "Volume"
+      },
+      "min": 5,
+      "max": 100,
+      "step": 1,
+      "label": "%",
+      "value": 80
+    }
+  ]
+}

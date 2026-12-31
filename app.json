@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.simon.homepodsay",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "compatibility": ">=12.9.0",
   "sdk": 3,
   "platforms": [
@@ -31,6 +31,20 @@
   "bugs": {
     "url": "https://github.com/simonsimplenotts/com.simon.homepodsay/issues"
   },
+  "api": {
+    "getSpeakers": {
+      "method": "GET",
+      "path": "/speakers"
+    },
+    "startTest": {
+      "method": "POST",
+      "path": "/test"
+    },
+    "getTest": {
+      "method": "GET",
+      "path": "/test"
+    }
+  },
   "homeyCommunityTopicId": 164056,
   "tags": {
     "en": [
@@ -46,6 +60,17 @@
     ]
   },
   "flow": {
+    "conditions": [
+      {
+        "title": {
+          "en": "Quiet hours !{{are|are not}} on"
+        },
+        "hint": {
+          "en": "Quiet hours are set in the app's settings. Use this to leave a message out at night, or to send a notification instead."
+        },
+        "id": "quiet_hours"
+      }
+    ],
     "actions": [
       {
         "title": {
@@ -55,7 +80,7 @@
           "en": "Say [[text]] on [[speaker]] + [[speaker2]] + [[speaker3]] + [[speaker4]]. [[busy]]"
         },
         "hint": {
-          "en": "Uses the volume the HomePod is set to. Music that is playing stops for the message and carries on afterwards. Only the first HomePod is needed: use the other boxes to play in more rooms at once. The last box can leave a HomePod alone while it is in use. The others still play. Tags count towards the 200 characters, and a longer message is not spoken. Homey needs up to about 400 MB of free memory while the voice is being made, less for short sentences."
+          "en": "Uses the volume the HomePod is set to. Music that is playing stops for the message and carries on afterwards. Only the first HomePod is needed: use the other boxes to play in more rooms at once. The last box can leave a HomePod alone while it is in use. The others still play. A chime and quiet hours are in the app's settings. Tags count towards the 200 characters, and a longer message is not spoken. Homey needs up to about 400 MB of free memory while the voice is being made, less for short sentences."
         },
         "args": [
           {
@@ -153,7 +178,7 @@
           "en": "Say [[text]] on [[speaker]] + [[speaker2]] + [[speaker3]] + [[speaker4]] at [[volume]]. [[busy]]"
         },
         "hint": {
-          "en": "The HomePod's own volume is put back afterwards. Music that is playing stops for the message and carries on afterwards. Only the first HomePod is needed: use the other boxes to play in more rooms at once. The last box can leave a HomePod alone while it is in use. The others still play. Tags count towards the 200 characters, and a longer message is not spoken. Homey needs up to about 400 MB of free memory while the voice is being made, less for short sentences."
+          "en": "The HomePod's own volume is put back afterwards. Music that is playing stops for the message and carries on afterwards. Only the first HomePod is needed: use the other boxes to play in more rooms at once. The last box can leave a HomePod alone while it is in use. The others still play. A chime and quiet hours are in the app's settings. Tags count towards the 200 characters, and a longer message is not spoken. Homey needs up to about 400 MB of free memory while the voice is being made, less for short sentences."
         },
         "args": [
           {
@@ -254,6 +279,144 @@
           }
         ],
         "id": "say_at_volume"
+      },
+      {
+        "title": {
+          "en": "Say an important message"
+        },
+        "titleFormatted": {
+          "en": "Say an important message: [[text]] on [[speaker]] + [[speaker2]] + [[speaker3]] + [[speaker4]] at [[volume]], even in quiet hours"
+        },
+        "hint": {
+          "en": "For messages you must not miss, such as smoke or a water leak. It ignores quiet hours and plays at the volume you choose, even if the HomePod is in use. The HomePod's own volume is put back afterwards. Only the first HomePod is needed: use the other boxes to play in more rooms at once. Tags count towards the 200 characters, and a longer message is not spoken. Homey needs up to about 400 MB of free memory while the voice is being made, less for short sentences. Do not rely on this as your only alarm."
+        },
+        "args": [
+          {
+            "type": "text",
+            "name": "text",
+            "title": {
+              "en": "Message (up to 200 characters)"
+            },
+            "placeholder": {
+              "en": "Water leak under the kitchen sink"
+            }
+          },
+          {
+            "type": "autocomplete",
+            "name": "speaker",
+            "title": {
+              "en": "Choose a HomePod"
+            },
+            "placeholder": {
+              "en": "Choose a HomePod"
+            }
+          },
+          {
+            "type": "autocomplete",
+            "name": "speaker2",
+            "required": false,
+            "title": {
+              "en": "Add another HomePod (optional)"
+            },
+            "placeholder": {
+              "en": "Add another HomePod (optional)"
+            }
+          },
+          {
+            "type": "autocomplete",
+            "name": "speaker3",
+            "required": false,
+            "title": {
+              "en": "Add another HomePod (optional)"
+            },
+            "placeholder": {
+              "en": "Add another HomePod (optional)"
+            }
+          },
+          {
+            "type": "autocomplete",
+            "name": "speaker4",
+            "required": false,
+            "title": {
+              "en": "Add another HomePod (optional)"
+            },
+            "placeholder": {
+              "en": "Add another HomePod (optional)"
+            }
+          },
+          {
+            "type": "range",
+            "name": "volume",
+            "title": {
+              "en": "Volume"
+            },
+            "min": 5,
+            "max": 100,
+            "step": 1,
+            "label": "%",
+            "value": 80
+          }
+        ],
+        "id": "say_important"
+      },
+      {
+        "title": {
+          "en": "Set the chime"
+        },
+        "titleFormatted": {
+          "en": "Set the chime to [[chime]]"
+        },
+        "hint": {
+          "en": "Changes the chime in the app's settings, for every message from now on, until it is changed again. A message that is already waiting or playing keeps the chime it had."
+        },
+        "args": [
+          {
+            "type": "dropdown",
+            "name": "chime",
+            "title": {
+              "en": "Chime"
+            },
+            "values": [
+              {
+                "id": "none",
+                "title": {
+                  "en": "No chime"
+                }
+              },
+              {
+                "id": "soft",
+                "title": {
+                  "en": "Soft chime"
+                }
+              },
+              {
+                "id": "doorbell",
+                "title": {
+                  "en": "Doorbell (bing-bong)"
+                }
+              },
+              {
+                "id": "alert",
+                "title": {
+                  "en": "Alert (three quick notes)"
+                }
+              },
+              {
+                "id": "cockerel",
+                "title": {
+                  "en": "Cockerel"
+                }
+              },
+              {
+                "id": "dog",
+                "title": {
+                  "en": "Dog (two barks)"
+                }
+              }
+            ]
+          }
+        ],
+        "id": "set_chime"
       }
     ]
   },

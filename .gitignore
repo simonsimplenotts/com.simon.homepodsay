@@ -5,3 +5,4 @@ models/
 .DS_Store
 speech/
 native/.cache/
+!assets/chimes/*.wav
